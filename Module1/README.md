@@ -44,6 +44,8 @@ The design can then proceed through physical-design stages, where the hardware d
 
 <img width="1917" height="1078" alt="Screenshot 2026-12-12 122725" src="https://github.com/user-attachments/assets/ee855d04-8b5e-46ec-b18a-672868272c87" />
 
+![Relationship between the RISC-V ISA, RTL implementation, synthesis, and physical design](images/isa-to-chip-flow.svg)
+
 ### 3.2 Software-to-Hardware Flow
 
 A C program passes through several stages before it can be executed by a processor:
@@ -111,6 +113,8 @@ The disassembly produced by `riscv64-unknown-elf-objdump -d` can be used to insp
 
 ![RV64 integer register map and ABI names](images/rv64-register-map.svg)
 
+![RV64I instruction encoding formats: R, I, S, B, U and J](images/rv64-instruction-formats.svg)
+
 ### 3.5 RV64M Multiplication and Division Extension
 
 RV64M is an optional extension that adds multiplication and division operations to the base integer instruction set.
@@ -126,6 +130,8 @@ RV64M is an optional extension that adds multiplication and division operations 
 | `MULW`, `DIVW`, `DIVUW`, `REMW`, `REMUW` | Word operations that use the lower 32-bit operands and produce a sign-extended 32-bit result in RV64 |
 
 In the compiled program shown below, instructions such as `mulw` and `divw` are used for operations on C `int` values. The `W` suffix indicates a 32-bit word operation in the RV64 instruction set.
+
+![RV64M multiplication, division and remainder operations](images/rv64m-operations.svg)
 
 <img width="1795" height="1071" alt="Screenshot 2026-12-12 130334" src="https://github.com/user-attachments/assets/074eff3f-176c-4eb7-a78b-cff858fe9c66" />
 
@@ -147,6 +153,8 @@ The exact expansion of a pseudo-instruction can depend on the operand and the va
 People commonly use the decimal number system, which has ten digits (0–9). Digital computers represent information using binary digits, or bits, each of which can have a value of either 0 or 1.
 
 <img width="1270" height="701" alt="Screenshot 2026-12-13 230107" src="https://github.com/user-attachments/assets/0b65ec42-12ef-4253-b07c-d67264ac861f" />
+
+![Byte, halfword, word and doubleword sizes](images/integer-data-sizes.svg)
 
 #### Common Data Sizes
 
@@ -186,6 +194,8 @@ For an unsigned 64-bit integer, all 64 bits contribute to the value. Its range i
 For a signed 64-bit integer represented using two's complement, the range is `−2⁶³` to `2⁶³ − 1`.
 
 ### 3.8 Signed and Unsigned Numbers
+
+![Signed and unsigned interpretation of 8-bit patterns](images/signed-unsigned-ranges.svg)
 
 #### Unsigned Numbers
 
@@ -255,9 +265,9 @@ The slide below illustrates stack-pointer-related instructions in the assembly c
 
 Spike's debug mode can be started with `spike -d`. While stepping through instructions, register values such as `sp` can be inspected to observe how the program changes them.
 
-<img width="1333" height="811" alt="Screenshot 2026-12-13 154406" src="https://github.com/user-attachments/assets/32ef5906-34f8-4998-8399-ddaaaead4223" />
+![Conceptual RISC-V stack frame showing saved registers and local data](images/stack-frame-concept.svg)
 
-![Conceptual RISC-V stack frame](images/stack-frame-concept.svg)
+<img width="1333" height="811" alt="Screenshot 2026-12-13 154406" src="https://github.com/user-attachments/assets/32ef5906-34f8-4998-8399-ddaaaead4223" />
 
 ### 3.10 Application Binary Interface (ABI)
 
