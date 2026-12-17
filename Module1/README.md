@@ -399,7 +399,7 @@ flowchart TB
  A --> B --> C --> D --> E --> F
 ```
 
-<img width="1333" height="811" alt="Screenshot 2026-12-13 154406" src="https://github.com/user-attachments/assets/32ef5906-34f8-4998-8399-ddaaaead4223" />
+<img width="1333" height="811" alt="Screenshot 2026-12-13 154406" src="https://notes.yxy.ninja/OS/Process/assets/stack_frame.png" />
 
 ### 3.10 Application Binary Interface (ABI)
 
