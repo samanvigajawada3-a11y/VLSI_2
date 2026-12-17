@@ -44,13 +44,13 @@ The design can then proceed through physical-design stages, where the hardware d
 
 <img width="1917" height="1078" alt="Screenshot 2026-12-12 122725" src="https://github.com/user-attachments/assets/ee855d04-8b5e-46ec-b18a-672868272c87" />
 
-\`\`\`mermaid
+```mermaid
 flowchart LR
  A["RISC-V ISA"] --> B["RTL core (e.g. PicoRV32)"]
  B --> C["Synthesis"]
  C --> D["Gate-level netlist"]
  D --> E["Physical design / layout (e.g. qflow)"]
-\`\`\`
+```
 
 ### 3.2 Software-to-Hardware Flow
 
@@ -76,14 +76,14 @@ The assembly instruction `add x6, x10, x6`, for example, is encoded as a binary 
 
 <img width="1907" height="1075" alt="Screenshot 2026-12-12 123246" src="https://github.com/user-attachments/assets/20429b34-5856-422c-b95b-569429b57cef" />
 
-\`\`\`mermaid
+```mermaid
 flowchart LR
  A["C source"] --> B["RISC-V GCC"]
  B --> C["Assembler and linker"]
  C --> D["RISC-V executable"]
  D --> E["Spike + pk"]
  E --> F["Program output"]
-\`\`\`
+```
 
 ### 3.3 RISC-V Instruction Sets
 
@@ -124,7 +124,7 @@ The disassembly produced by `riscv64-unknown-elf-objdump -d` can be used to insp
 <img width="1845" height="1061" alt="Screenshot 2026-12-12 125830" src="https://github.com/user-attachments/assets/95fe9fba-ac76-4ddf-a9f0-769240fb3492" />
 <img width="1388" height="737" alt="Screenshot 2026-12-12 130140" src="https://github.com/user-attachments/assets/d331adc6-e131-4c6f-a434-8b7af788c280" />
 
-\`\`\`mermaid
+```mermaid
 flowchart TB
  Z["x0 / zero: constant zero"]
  R["x1 / ra: return address"]
@@ -132,7 +132,7 @@ flowchart TB
  A["x10–x17 / a0–a7: arguments and return values"]
  T["x5–x7, x28–x31 / t0–t6: temporaries"]
  C["x8–x9, x18–x27 / s0–s11: callee-saved"]
-\`\`\`
+```
 
 | Format | Fields (from most-significant to least-significant) |
 |---|---|
@@ -273,7 +273,15 @@ For a 64-bit two's complement value, the bit weights can be expressed as:
 
 For example, the 8-bit representation of `−2` is `11111110`; in a 64-bit representation it is written as 62 leading 1s followed by `10` (…`1110`).
 
-![Two's complement weights for -2](images/17_twos_complement_weights.png)
+The 64-bit two's-complement weights are:
+
+| Bit | Weight |
+|---|---:|
+| b63 | −2⁶³ |
+| b62 … b1 | 2⁶² … 2¹ |
+| b0 | 2⁰ |
+
+For −2, the low-order bits are `…1110`; the leading bits are all 1.
 
 The limits of a signed 64-bit two's complement integer are:
 
@@ -312,7 +320,7 @@ The slide below illustrates stack-pointer-related instructions in the assembly c
 
 Spike's debug mode can be started with `spike -d`. While stepping through instructions, register values such as `sp` can be inspected to observe how the program changes them.
 
-\`\`\`mermaid
+```mermaid
 flowchart TB
  A["Higher addresses"]
  B["Saved return address (ra), if required"]
@@ -321,7 +329,7 @@ flowchart TB
  E["sp (x2)"]
  F["Lower addresses"]
  A --> B --> C --> D --> E --> F
-\`\`\`
+```
 
 <img width="1333" height="811" alt="Screenshot 2026-12-13 154406" src="https://github.com/user-attachments/assets/32ef5906-34f8-4998-8399-ddaaaead4223" />
 
