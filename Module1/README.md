@@ -36,7 +36,7 @@ Important characteristics of RISC-V include:
 
 The RISC-V ISA describes what a processor must do; it does not prescribe one particular hardware implementation. A processor core is designed to implement the ISA. For example, PicoRV32 is a RISC-V CPU core described using Verilog RTL.
 
-The design can then proceed through physical-design stages, where the hardware description is transformed into a netlist and eventually a physical chip layout. The session introduced the relationship between:
+The design may then proceed through physical-design stages, where the hardware description is synthesized into a netlist and developed into a physical chip layout. These are implementation steps, not requirements imposed by the RISC-V ISA. The session introduced the relationship between:
 
 - **Architecture:** the RISC-V instruction set and its programmer-visible behavior.
 - **Implementation:** a hardware core, such as PicoRV32, that executes the instructions.
@@ -225,13 +225,6 @@ flowchart LR
  A["Decimal: base 10, digits 0–9"] --- B["Binary: base 2, digits 0 and 1"]
 ```
 
-| Unit | Size |
-|---|---:|
-| Byte | 8 bits |
-| Halfword | 16 bits |
-| Word | 32 bits |
-| Doubleword | 64 bits |
-
 #### Common Data Sizes
 
 | Unit | Size |
@@ -357,10 +350,10 @@ flowchart LR
 
 **Summary of the 64-bit integer ranges:**
 
-```mermaid
-flowchart LR
- A["1000…0000"] --> B["Minimum signed 64-bit value"] --> C["−2⁶³"]
-```
+| Type | Minimum | Maximum |
+|---|---:|---:|
+| Unsigned 64-bit | 0 | 2⁶⁴ − 1 |
+| Signed 64-bit (two's complement) | −2⁶³ | 2⁶³ − 1 |
 
 ### 3.9 Memory and Stack Pointer
 
@@ -370,7 +363,7 @@ The **stack** is a memory region commonly used to manage function calls. It can 
 
 #### Stack Pointer
 
-The stack pointer is register `sp`, which is also known as register `x2`. It points to the current top of the stack and is adjusted as stack space is allocated or released.
+In the standard RISC-V software calling convention, the stack pointer is register `sp` (`x2`). The base ISA does not force software to use `x2` as the stack pointer, but the standard ABI convention does. It points to the current stack position and is adjusted as stack space is allocated or released.
 
 Common uses include:
 
@@ -388,18 +381,8 @@ flowchart TB
 
 Spike's debug mode can be started with `spike -d`. While stepping through instructions, register values such as `sp` can be inspected to observe how the program changes them.
 
-```mermaid
-flowchart TB
- A["Higher addresses"]
- B["Saved return address (ra), if required"]
- C["Saved registers"]
- D["Local variables / spill slots"]
- E["sp (x2)"]
- F["Lower addresses"]
- A --> B --> C --> D --> E --> F
-```
 
-<img width="1333" height="811" alt="Screenshot 2026-12-13 154406" src="https://notes.yxy.ninja/OS/Process/assets/stack_frame.png" />
+<img width="1333" height="811" alt="Diagram of a function stack frame showing saved registers, local data, and the stack pointer" src="https://notes.yxy.ninja/OS/Process/assets/stack_frame.png" />
 
 ### 3.10 Application Binary Interface (ABI)
 
@@ -448,7 +431,7 @@ The RISC-V toolchain used in this lab includes:
 C Program → Compiler → Assembly Code → Machine Code → Simulation
 ```
 
-During the lab, C programs were compiled using the RISC-V toolchain. The generated assembly was then inspected, and the program was executed in Spike. The screenshots for these activities are included in Section 4.2.
+During the lab, C programs were compiled using the RISC-V toolchain. The generated assembly was then inspected, and the program was executed in Spike. The screenshots for these activities are included in Section 4.2. The file name used in the command is `sumton.o`; because the compiler command does not include `-c`, GCC links an executable even though the chosen filename has an `.o` suffix. The suffix alone does not make it a relocatable object file.
 
 ### 4.2 Compilation and Simulation
 
@@ -458,8 +441,8 @@ The practical exercises were carried out in an Ubuntu virtual machine using the 
 
 A C program named `sumton.c` was created in a text editor. Its purpose was to calculate the sum of the integers from 1 through 100.
 
-<img width="1915" height="1065" alt="Screenshot 2026-12-12 223414" src="https://github.com/user-attachments/assets/7ea159e9-8412-4484-9da3-ce24c3bd9616" />
-<img width="1917" height="1038" alt="Screenshot 2026-12-12 223143" src="https://github.com/user-attachments/assets/70d8b22a-1faa-4df8-8539-127bde3bafc7" />
+<img width="1915" height="1065" alt="Ubuntu editor screenshot of the sumton.c source program" src="https://github.com/user-attachments/assets/7ea159e9-8412-4484-9da3-ce24c3bd9616" />
+<img width="1917" height="1038" alt="Ubuntu editor screenshot of the sumton.c source program" src="https://github.com/user-attachments/assets/70d8b22a-1faa-4df8-8539-127bde3bafc7" />
 
 #### Step 2: Compile and Run on the Host System
 
@@ -470,7 +453,7 @@ gcc sumton.c
 ./a.out
 ```
 
-<img width="1917" height="1078" alt="Screenshot 2026-12-12 223436" src="https://github.com/user-attachments/assets/65ee38de-565e-4f4f-b75c-da9b8ffefe8f" />
+<img width="1917" height="1078" alt="Terminal screenshot showing native GCC compilation and execution" src="https://github.com/user-attachments/assets/65ee38de-565e-4f4f-b75c-da9b8ffefe8f" />
 
 #### Step 3: Cross-Compile for RISC-V
 
@@ -482,7 +465,7 @@ riscv64-unknown-elf-gcc -Ofast -mabi=lp64 -march=rv64i -o sumton.o sumton.c
 
 The options specify the optimization level, ABI, target ISA, and output filename. An invalid option value can produce an *unrecognized command-line option* error. Also, `-march=rv64` by itself is not a complete ISA specification: the architecture string must identify a supported base ISA, such as `rv64i`.
 
-<img width="1917" height="1021" alt="Screenshot 2026-12-13 150244" src="https://github.com/user-attachments/assets/8e54f360-1838-4ada-82da-75c3075693bf" />
+<img width="1917" height="1021" alt="Terminal screenshot showing RISC-V cross-compilation" src="https://github.com/user-attachments/assets/8e54f360-1838-4ada-82da-75c3075693bf" />
 
 #### Step 4: Execute the Program Using Spike
 
@@ -494,10 +477,10 @@ spike pk sumton.o
 
 The screenshots show the Spike setup and the program output. The calculated sum is `5050`, confirming the expected result for the exercise.
 
-<img width="1376" height="832" alt="Screenshot 2026-12-13 153431" src="https://github.com/user-attachments/assets/b0933bef-fcfd-49c4-99d8-75f4ae284eaa" />
-<img width="1376" height="832" alt="Screenshot 2026-12-13 153431" src="https://github.com/user-attachments/assets/d252e862-e83f-49f3-aa64-06f82114015a" />
-<img width="1916" height="1012" alt="Screenshot 2026-12-13 150456" src="https://github.com/user-attachments/assets/f0fc5b25-c78b-493e-9d51-50036ac5e4dc" />
-<img width="1917" height="1021" alt="Screenshot 2026-12-13 151054" src="https://github.com/user-attachments/assets/41c46164-3154-4d9a-b1d9-c75a98f9afbd" />
+<img width="1376" height="832" alt="Spike simulator screenshot for the sumton program" src="https://github.com/user-attachments/assets/b0933bef-fcfd-49c4-99d8-75f4ae284eaa" />
+<img width="1376" height="832" alt="Spike simulator screenshot for the sumton program" src="https://github.com/user-attachments/assets/d252e862-e83f-49f3-aa64-06f82114015a" />
+<img width="1916" height="1012" alt="Terminal screenshot from the RISC-V simulation workflow" src="https://github.com/user-attachments/assets/f0fc5b25-c78b-493e-9d51-50036ac5e4dc" />
+<img width="1917" height="1021" alt="Terminal screenshot from the RISC-V simulation workflow" src="https://github.com/user-attachments/assets/41c46164-3154-4d9a-b1d9-c75a98f9afbd" />
 
 #### Step 5: Inspect the Generated Assembly
 
@@ -509,9 +492,9 @@ riscv64-unknown-elf-objdump -d sumton.o
 
 The resulting assembly listing can be compared with the instruction concepts discussed in Section 3.4.
 
-<img width="1333" height="811" alt="Screenshot 2026-12-13 154406" src="https://github.com/user-attachments/assets/bed245f8-d5c4-44b1-9433-9ee90a4cce4f" />
+<img width="1333" height="811" alt="Terminal screenshot showing RISC-V disassembly or register inspection" src="https://github.com/user-attachments/assets/bed245f8-d5c4-44b1-9433-9ee90a4cce4f" />
 
-<img width="1301" height="828" alt="Screenshot 2026-12-13 154209" src="https://github.com/user-attachments/assets/868b6b6b-53a0-4518-abe9-e5494edc2870" />
+<img width="1301" height="828" alt="Terminal screenshot showing RISC-V disassembly" src="https://github.com/user-attachments/assets/868b6b6b-53a0-4518-abe9-e5494edc2870" />
 
 ## 5. Experiment: Highest and Lowest Integer Values
 
@@ -519,25 +502,25 @@ Additional C programs were compiled and executed using Spike to examine the limi
 
 ### 5.1 Highest Unsigned 64-bit Value
 
-The first experiment calculated the maximum unsigned 64-bit value using the expression `(unsigned long long int)(pow(2,64) - 1)` and displayed the result.
+The first experiment attempted to calculate the maximum unsigned 64-bit value using `(unsigned long long int)(pow(2,64) - 1)`. This expression is not a reliable way to obtain the exact maximum: `pow` returns a floating-point value, which cannot represent every 64-bit integer exactly, and the rounded result may be outside the range of `unsigned long long`. For an exact C result, use `ULLONG_MAX` from `<limits.h>`, or calculate the value with integer arithmetic.
 
-<img width="1367" height="860" alt="Screenshot 2026-12-13 190044" src="https://github.com/user-attachments/assets/1c7186da-4de3-4a8e-9d50-b8bdd21dd4d1" />
+<img width="1367" height="860" alt="Terminal screenshot from the unsigned 64-bit integer-limit experiment" src="https://github.com/user-attachments/assets/1c7186da-4de3-4a8e-9d50-b8bdd21dd4d1" />
 
 The expected maximum value is:
 
 `2⁶⁴ − 1 = 18,446,744,073,709,551,615`
 
-The experiment also demonstrated that changing the exponent produces a smaller maximum value for the selected bit width. For example, `2¹⁰ − 1 = 1023`. Interpreting a bit pattern using a signed type can produce a negative value; for example, the 10-bit all-ones pattern represents `−1`, not `1023`, when interpreted as a signed two's complement number.
+The experiment also discussed how the maximum unsigned value depends on the bit width. For example, a 10-bit unsigned value ranges from 0 to `2¹⁰ − 1 = 1023`. The same all-ones bit pattern represents −1 if interpreted as a signed two's-complement value of that width.
 
-<img width="1351" height="812" alt="Screenshot 2026-12-13 185307" src="https://github.com/user-attachments/assets/0c33d8b8-74b6-4b21-9170-1886b2ea71a2" />
+<img width="1351" height="812" alt="Terminal screenshot from the integer-width and signedness experiment" src="https://github.com/user-attachments/assets/0c33d8b8-74b6-4b21-9170-1886b2ea71a2" />
 
 ### 5.2 Highest and Lowest Signed 64-bit Values
 
 The second experiment displayed the largest and smallest values that can be stored in a signed `long long int` on the 64-bit target.
 
-<img width="1367" height="860" alt="Screenshot 2026-12-13 190044" src="https://github.com/user-attachments/assets/af3f3554-e4a7-4e29-a843-4cc4abefa66e" />
+<img width="1367" height="860" alt="Terminal screenshot from the unsigned 64-bit integer-limit experiment" src="https://github.com/user-attachments/assets/af3f3554-e4a7-4e29-a843-4cc4abefa66e" />
 
-<img width="1322" height="812" alt="Screenshot 2026-12-13 190059" src="https://github.com/user-attachments/assets/12045f6b-5f84-4ff5-84e7-6606ebffeb5b" />
+<img width="1322" height="812" alt="Terminal screenshot from the signed 64-bit integer-limit experiment" src="https://github.com/user-attachments/assets/12045f6b-5f84-4ff5-84e7-6606ebffeb5b" />
 
 The theoretical limits for a signed 64-bit two's complement integer are `−2⁶³` and `2⁶³ − 1`. These values match the ranges discussed in Section 3.8.
 
