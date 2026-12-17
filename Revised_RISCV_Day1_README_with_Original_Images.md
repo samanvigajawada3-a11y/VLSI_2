@@ -4,7 +4,7 @@
 
 The objective of this lab was to understand how a C program is translated into RISC-V assembly and machine instructions, how a RISC-V processor executes those instructions, and how the Spike simulator can be used to run and inspect a program.
 
-The session also introduced the RV64I base integer instruction set, the RV64M multiplication and division extension, assembler pseudo-instructions, binary number representation, memory usage, the stack pointer, and the Application Binary Interface (ABI).
+The session also introduced the RV64I base integer instruction set, the RV64M multiplication and division extension, assembler pseudo-instructions, binary number representation, memory usage, the stack pointer, and the Application Binary Interface (ABI). 
 
 ## 2. Tools and Their Purposes
 
