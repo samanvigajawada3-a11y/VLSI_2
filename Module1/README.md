@@ -44,7 +44,13 @@ The design can then proceed through physical-design stages, where the hardware d
 
 <img width="1917" height="1078" alt="Screenshot 2026-12-12 122725" src="https://github.com/user-attachments/assets/ee855d04-8b5e-46ec-b18a-672868272c87" />
 
-![Relationship between the RISC-V ISA, RTL implementation, synthesis, and physical design](images/isa-to-chip-flow.svg)
+\`\`\`mermaid
+flowchart LR
+ A["RISC-V ISA"] --> B["RTL core (e.g. PicoRV32)"]
+ B --> C["Synthesis"]
+ C --> D["Gate-level netlist"]
+ D --> E["Physical design / layout (e.g. qflow)"]
+\`\`\`
 
 ### 3.2 Software-to-Hardware Flow
 
@@ -70,7 +76,14 @@ The assembly instruction `add x6, x10, x6`, for example, is encoded as a binary 
 
 <img width="1907" height="1075" alt="Screenshot 2026-12-12 123246" src="https://github.com/user-attachments/assets/20429b34-5856-422c-b95b-569429b57cef" />
 
-![RISC-V software toolchain flow](images/riscv-toolchain-flow.svg)
+\`\`\`mermaid
+flowchart LR
+ A["C source"] --> B["RISC-V GCC"]
+ B --> C["Assembler and linker"]
+ C --> D["RISC-V executable"]
+ D --> E["Spike + pk"]
+ E --> F["Program output"]
+\`\`\`
 
 ### 3.3 RISC-V Instruction Sets
 
@@ -111,9 +124,24 @@ The disassembly produced by `riscv64-unknown-elf-objdump -d` can be used to insp
 <img width="1845" height="1061" alt="Screenshot 2026-12-12 125830" src="https://github.com/user-attachments/assets/95fe9fba-ac76-4ddf-a9f0-769240fb3492" />
 <img width="1388" height="737" alt="Screenshot 2026-12-12 130140" src="https://github.com/user-attachments/assets/d331adc6-e131-4c6f-a434-8b7af788c280" />
 
-![RV64 integer register map and ABI names](images/rv64-register-map.svg)
+\`\`\`mermaid
+flowchart TB
+ Z["x0 / zero: constant zero"]
+ R["x1 / ra: return address"]
+ S["x2 / sp: stack pointer"]
+ A["x10–x17 / a0–a7: arguments and return values"]
+ T["x5–x7, x28–x31 / t0–t6: temporaries"]
+ C["x8–x9, x18–x27 / s0–s11: callee-saved"]
+\`\`\`
 
-![RV64I instruction encoding formats: R, I, S, B, U and J](images/rv64-instruction-formats.svg)
+| Format | Fields (from most-significant to least-significant) |
+|---|---|
+| R | funct7 · rs2 · rs1 · funct3 · rd · opcode |
+| I | imm[11:0] · rs1 · funct3 · rd · opcode |
+| S | imm[11:5] · rs2 · rs1 · funct3 · imm[4:0] · opcode |
+| B | imm[12|10:5] · rs2 · rs1 · funct3 · imm[4:1|11] · opcode |
+| U | imm[31:12] · rd · opcode |
+| J | imm[20|10:1|11|19:12] · rd · opcode |
 
 ### 3.5 RV64M Multiplication and Division Extension
 
@@ -131,7 +159,12 @@ RV64M is an optional extension that adds multiplication and division operations 
 
 In the compiled program shown below, instructions such as `mulw` and `divw` are used for operations on C `int` values. The `W` suffix indicates a 32-bit word operation in the RV64 instruction set.
 
-![RV64M multiplication, division and remainder operations](images/rv64m-operations.svg)
+| Operation group | Instructions | Result |
+|---|---|---|
+| Multiply | `MUL`, `MULH`, `MULHU`, `MULHSU` | Low or high 64 bits of product |
+| Divide | `DIV`, `DIVU` | Signed or unsigned quotient |
+| Remainder | `REM`, `REMU` | Signed or unsigned remainder |
+| Word operations | `MULW`, `DIVW`, `DIVUW`, `REMW`, `REMUW` | 32-bit operation, sign-extended to 64 bits |
 
 <img width="1795" height="1071" alt="Screenshot 2026-12-12 130334" src="https://github.com/user-attachments/assets/074eff3f-176c-4eb7-a78b-cff858fe9c66" />
 
@@ -154,7 +187,12 @@ People commonly use the decimal number system, which has ten digits (0–9). Dig
 
 <img width="1270" height="701" alt="Screenshot 2026-12-13 230107" src="https://github.com/user-attachments/assets/0b65ec42-12ef-4253-b07c-d67264ac861f" />
 
-![Byte, halfword, word and doubleword sizes](images/integer-data-sizes.svg)
+| Unit | Size |
+|---|---:|
+| Byte | 8 bits |
+| Halfword | 16 bits |
+| Word | 32 bits |
+| Doubleword | 64 bits |
 
 #### Common Data Sizes
 
@@ -195,7 +233,10 @@ For a signed 64-bit integer represented using two's complement, the range is `�
 
 ### 3.8 Signed and Unsigned Numbers
 
-![Signed and unsigned interpretation of 8-bit patterns](images/signed-unsigned-ranges.svg)
+| Interpretation | 8-bit range |
+|---|---|
+| Unsigned | 0 to 255 |
+| Signed two's complement | −128 to 127 |
 
 #### Unsigned Numbers
 
@@ -209,7 +250,13 @@ For a signed 64-bit integer represented using two's complement, the range is `�
 - RISC-V uses two's complement representation for signed integer values.
 - In a fixed-width two's complement representation, the most significant bit (MSB) is 0 for non-negative values and 1 for negative values.
 
-![Two's complement example: negative two in 8 bits](images/twos-complement-example.svg)
+For example, to represent −2 in 8-bit two's complement:
+
+```text
++2          00000010
+Invert      11111101
+Add 1       11111110  = −2
+```
 
 #### Two's Complement Representation
 
@@ -265,7 +312,16 @@ The slide below illustrates stack-pointer-related instructions in the assembly c
 
 Spike's debug mode can be started with `spike -d`. While stepping through instructions, register values such as `sp` can be inspected to observe how the program changes them.
 
-![Conceptual RISC-V stack frame showing saved registers and local data](images/stack-frame-concept.svg)
+\`\`\`mermaid
+flowchart TB
+ A["Higher addresses"]
+ B["Saved return address (ra), if required"]
+ C["Saved registers"]
+ D["Local variables / spill slots"]
+ E["sp (x2)"]
+ F["Lower addresses"]
+ A --> B --> C --> D --> E --> F
+\`\`\`
 
 <img width="1333" height="811" alt="Screenshot 2026-12-13 154406" src="https://github.com/user-attachments/assets/32ef5906-34f8-4998-8399-ddaaaead4223" />
 
