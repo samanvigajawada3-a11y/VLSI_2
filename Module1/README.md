@@ -68,6 +68,8 @@ The assembly instruction `add x6, x10, x6`, for example, is encoded as a binary 
 
 <img width="1907" height="1075" alt="Screenshot 2026-12-12 123246" src="https://github.com/user-attachments/assets/20429b34-5856-422c-b95b-569429b57cef" />
 
+![RISC-V software toolchain flow](images/riscv-toolchain-flow.svg)
+
 ### 3.3 RISC-V Instruction Sets
 
 RISC-V uses a base instruction set and optional extensions. The base provides the essential instructions, while extensions add further capabilities.
@@ -106,6 +108,8 @@ The disassembly produced by `riscv64-unknown-elf-objdump -d` can be used to insp
 
 <img width="1845" height="1061" alt="Screenshot 2026-12-12 125830" src="https://github.com/user-attachments/assets/95fe9fba-ac76-4ddf-a9f0-769240fb3492" />
 <img width="1388" height="737" alt="Screenshot 2026-12-12 130140" src="https://github.com/user-attachments/assets/d331adc6-e131-4c6f-a434-8b7af788c280" />
+
+![RV64 integer register map and ABI names](images/rv64-register-map.svg)
 
 ### 3.5 RV64M Multiplication and Division Extension
 
@@ -195,6 +199,8 @@ For a signed 64-bit integer represented using two's complement, the range is `âˆ
 - RISC-V uses two's complement representation for signed integer values.
 - In a fixed-width two's complement representation, the most significant bit (MSB) is 0 for non-negative values and 1 for negative values.
 
+![Two's complement example: negative two in 8 bits](images/twos-complement-example.svg)
+
 #### Two's Complement Representation
 
 Two's complement is the representation used to encode negative integers in RISC-V. To find the two's complement negation of a binary value:
@@ -250,6 +256,8 @@ The slide below illustrates stack-pointer-related instructions in the assembly c
 Spike's debug mode can be started with `spike -d`. While stepping through instructions, register values such as `sp` can be inspected to observe how the program changes them.
 
 <img width="1333" height="811" alt="Screenshot 2026-12-13 154406" src="https://github.com/user-attachments/assets/32ef5906-34f8-4998-8399-ddaaaead4223" />
+
+![Conceptual RISC-V stack frame](images/stack-frame-concept.svg)
 
 ### 3.10 Application Binary Interface (ABI)
 
