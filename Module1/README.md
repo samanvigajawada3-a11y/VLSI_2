@@ -42,7 +42,11 @@ The design can then proceed through physical-design stages, where the hardware d
 - **Implementation:** a hardware core, such as PicoRV32, that executes the instructions.
 - **Physical design:** the process of turning the hardware design into a layout suitable for fabrication, using a flow such as qflow.
 
-<img width="1917" height="1078" alt="Screenshot 2026-12-12 122725" src="https://github.com/user-attachments/assets/ee855d04-8b5e-46ec-b18a-672868272c87" />
+```mermaid
+flowchart TB
+ A["RISC-V ISA<br/>instructions and registers"] --> B["CPU core implementation<br/>RTL such as Verilog"]
+ B --> C["Synthesis"] --> D["Gate-level netlist"] --> E["Physical design"] --> F["Chip layout"]
+```
 
 ```mermaid
 flowchart LR
@@ -72,9 +76,15 @@ A C program passes through several stages before it can be executed by a process
 
 The assembly instruction `add x6, x10, x6`, for example, is encoded as a binary instruction. A RISC-V processor implementation decodes that instruction and performs the addition. In a hardware-design flow, the RTL description is synthesized into a gate-level netlist and then taken through physical-design steps to create a chip layout.
 
-<img width="1882" height="1051" alt="Screenshot 2026-12-12 123039" src="https://github.com/user-attachments/assets/360942cf-0326-4daf-b17e-4f085077f190" />
+```mermaid
+flowchart LR
+ A["Application: C program"] --> B["Compiler"] --> C["Assembler"] --> D["Machine code"] --> E["Processor"] --> F["Hardware operation"]
+```
 
-<img width="1907" height="1075" alt="Screenshot 2026-12-12 123246" src="https://github.com/user-attachments/assets/20429b34-5856-422c-b95b-569429b57cef" />
+```mermaid
+flowchart TB
+ A["C source code"] --> B["Compiler"] --> C["Assembly"] --> D["Assembler and linker"] --> E["Executable"] --> F["Fetch"] --> G["Decode"] --> H["Execute"]
+```
 
 ```mermaid
 flowchart LR
@@ -96,7 +106,14 @@ RISC-V uses a base instruction set and optional extensions. The base provides th
 | Pseudo-instructions | Convenient assembly mnemonics that the assembler translates into real instructions |
 | F and D extensions | Provide single-precision and double-precision floating-point instructions |
 
-<img width="1705" height="1078" alt="Screenshot 2026-12-12 130045" src="https://github.com/user-attachments/assets/f7b4c4e0-2213-4efb-af2d-1852ce2b43f2" />
+```mermaid
+flowchart TB
+ A["RISC-V ISA"] --> B["Base integer set: RV64I"]
+ A --> C["Optional extensions"]
+ C --> D["M: multiply and divide"]
+ C --> E["F: single-precision floating point"]
+ C --> F["D: double-precision floating point"]
+```
 
 ### 3.4 RV64I Base Integer Instructions
 
@@ -121,8 +138,17 @@ The disassembly produced by `riscv64-unknown-elf-objdump -d` can be used to insp
 - `jalr` — performs an indirect jump and can save a return address.
 - `ret` — an assembler pseudo-instruction used to return from a function.
 
-<img width="1845" height="1061" alt="Screenshot 2026-12-12 125830" src="https://github.com/user-attachments/assets/95fe9fba-ac76-4ddf-a9f0-769240fb3492" />
-<img width="1388" height="737" alt="Screenshot 2026-12-12 130140" src="https://github.com/user-attachments/assets/d331adc6-e131-4c6f-a434-8b7af788c280" />
+```mermaid
+flowchart LR
+ A["Instruction"] --> B["Opcode"]
+ A --> C["Register fields"]
+ A --> D["Function fields"]
+ A --> E["Immediate field (when present)"]
+```
+```mermaid
+flowchart TB
+ A["x0 / zero: constant 0"] --> B["x1 / ra: return address"] --> C["x2 / sp: stack pointer"] --> D["a0–a7: arguments / results"] --> E["s0–s11: callee-saved"] --> F["t0–t6: temporaries"]
+```
 
 ```mermaid
 flowchart TB
@@ -166,7 +192,16 @@ In the compiled program shown below, instructions such as `mulw` and `divw` are 
 | Remainder | `REM`, `REMU` | Signed or unsigned remainder |
 | Word operations | `MULW`, `DIVW`, `DIVUW`, `REMW`, `REMUW` | 32-bit operation, sign-extended to 64 bits |
 
-<img width="1795" height="1071" alt="Screenshot 2026-12-12 130334" src="https://github.com/user-attachments/assets/074eff3f-176c-4eb7-a78b-cff858fe9c66" />
+```mermaid
+flowchart TB
+ A["Operands A and B"] --> M["M extension arithmetic"]
+ M --> P["MUL family: product"]
+ M --> Q["DIV family: quotient"]
+ M --> R["REM family: remainder"]
+ P --> S["Integer result"]
+ Q --> S
+ R --> S
+```
 
 ### 3.6 Pseudo-Instructions
 
@@ -185,7 +220,10 @@ The exact expansion of a pseudo-instruction can depend on the operand and the va
 
 People commonly use the decimal number system, which has ten digits (0–9). Digital computers represent information using binary digits, or bits, each of which can have a value of either 0 or 1.
 
-<img width="1270" height="701" alt="Screenshot 2026-12-13 230107" src="https://github.com/user-attachments/assets/0b65ec42-12ef-4253-b07c-d67264ac861f" />
+```mermaid
+flowchart LR
+ A["Decimal: base 10, digits 0–9"] --- B["Binary: base 2, digits 0 and 1"]
+```
 
 | Unit | Size |
 |---|---:|
@@ -203,7 +241,10 @@ People commonly use the decimal number system, which has ten digits (0–9). Dig
 | Word | 32 bits (4 bytes) |
 | Doubleword | 64 bits (8 bytes) |
 
-<img width="1283" height="671" alt="Screenshot 2026-12-13 230208" src="https://github.com/user-attachments/assets/b2b2b5e2-4878-4666-9bf6-c0000f5b1af2" />
+```mermaid
+flowchart TB
+ A["8 bits = 1 byte"] --> B["16 bits = 1 halfword"] --> C["32 bits = 1 word"] --> D["64 bits = 1 doubleword"]
+```
 
 #### Number of Possible Bit Patterns
 
@@ -216,8 +257,16 @@ For example:
 - 4 bits can represent 16 patterns.
 - 64 bits can represent `2⁶⁴` patterns.
 
-<img width="1397" height="716" alt="Screenshot 2026-12-13 230320" src="https://github.com/user-attachments/assets/3c25deb9-93e0-4cb7-9a92-2bb60c78e9e7" />
-<img width="1307" height="631" alt="Screenshot 2026-12-13 230334" src="https://github.com/user-attachments/assets/58b0b562-55a1-4f8e-9a51-d0357ae83900" />
+```mermaid
+flowchart TB
+ A["n bits"] --> B["2 possible states per bit"] --> C["2ⁿ possible bit patterns"]
+ C --> D["4 bits = 16 patterns"]
+ C --> E["64 bits = 2⁶⁴ patterns"]
+```
+```mermaid
+flowchart LR
+ A["64-bit value"] --> B["64 binary positions"] --> C["Unsigned interpretation"] --> D["Range: 0 to 2⁶⁴ − 1"]
+```
 
 #### 64-bit Integer Representation
 
@@ -225,9 +274,16 @@ For an unsigned 64-bit integer, all 64 bits contribute to the value. Its range i
 
 `0` to `2⁶⁴ − 1` = `18,446,744,073,709,551,615`.
 
-<img width="1317" height="727" alt="Screenshot 2026-12-13 230429" src="https://github.com/user-attachments/assets/ad140c96-acc6-4eaa-8992-5e1601cc521f" />
+```mermaid
+flowchart TB
+ A["64-bit integer"] --> B["Unsigned: 0 … 2⁶⁴−1"]
+ A --> C["Signed two's complement: −2⁶³ … 2⁶³−1"]
+```
 
-<img width="1270" height="420" alt="Screenshot 2026-12-13 230443" src="https://github.com/user-attachments/assets/5433749d-24c4-4ade-9410-88df414b6267" />
+```mermaid
+flowchart LR
+ A["MSB: highest bit position"] --> B["Intermediate bit weights"] --> C["LSB: 2⁰"]
+```
 
 For a signed 64-bit integer represented using two's complement, the range is `−2⁶³` to `2⁶³ − 1`.
 
@@ -287,15 +343,24 @@ The limits of a signed 64-bit two's complement integer are:
 
 - **Largest signed value:** `0111…1111` = `9,223,372,036,854,775,807` (`2⁶³ − 1`).
 
-<img width="1323" height="688" alt="Screenshot 2026-12-13 230407" src="https://github.com/user-attachments/assets/f7ec3ffb-02b7-4a84-ac19-e503344a8bfd" />
+```mermaid
+flowchart TB
+ A["Positive binary value"] --> B["Invert every bit"] --> C["Add 1"] --> D["Two's-complement negative value"]
+```
 
 - **Smallest signed value:** `1000…0000` = `−9,223,372,036,854,775,808` (`−2⁶³`).
 
-<img width="1317" height="727" alt="Screenshot 2026-12-13 230429" src="https://github.com/user-attachments/assets/b56f4d3e-f151-421d-9381-547f9e2e520a" />
+```mermaid
+flowchart LR
+ A["0111…1111"] --> B["Maximum signed 64-bit value"] --> C["2⁶³ − 1"]
+```
 
 **Summary of the 64-bit integer ranges:**
 
-<img width="1270" height="420" alt="Screenshot 2026-12-13 230443" src="https://github.com/user-attachments/assets/4d93d602-9277-44c5-a7e7-2fa22bf07b17" />
+```mermaid
+flowchart LR
+ A["1000…0000"] --> B["Minimum signed 64-bit value"] --> C["−2⁶³"]
+```
 
 ### 3.9 Memory and Stack Pointer
 
@@ -316,7 +381,10 @@ Common uses include:
 
 The slide below illustrates stack-pointer-related instructions in the assembly code:
 
-<img width="1795" height="1071" alt="Screenshot 2026-12-12 130334" src="https://github.com/user-attachments/assets/a23b1b35-0084-45c6-b325-791662b4b254" />
+```mermaid
+flowchart TB
+ A["Higher memory addresses"] --> B["Saved registers / return address"] --> C["Local variables and spill slots"] --> D["sp (x2): current stack top"] --> E["Lower memory addresses"]
+```
 
 Spike's debug mode can be started with `spike -d`. While stepping through instructions, register values such as `sp` can be inspected to observe how the program changes them.
 
