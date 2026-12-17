@@ -48,13 +48,6 @@ flowchart TB
  B --> C["Synthesis"] --> D["Gate-level netlist"] --> E["Physical design"] --> F["Chip layout"]
 ```
 
-```mermaid
-flowchart LR
- A["RISC-V ISA"] --> B["RTL core (e.g. PicoRV32)"]
- B --> C["Synthesis"]
- C --> D["Gate-level netlist"]
- D --> E["Physical design / layout (e.g. qflow)"]
-```
 
 ### 3.2 Software-to-Hardware Flow
 
@@ -76,10 +69,6 @@ A C program passes through several stages before it can be executed by a process
 
 The assembly instruction `add x6, x10, x6`, for example, is encoded as a binary instruction. A RISC-V processor implementation decodes that instruction and performs the addition. In a hardware-design flow, the RTL description is synthesized into a gate-level netlist and then taken through physical-design steps to create a chip layout.
 
-```mermaid
-flowchart LR
- A["Application: C program"] --> B["Compiler"] --> C["Assembler"] --> D["Machine code"] --> E["Processor"] --> F["Hardware operation"]
-```
 
 ```mermaid
 flowchart TB
@@ -145,19 +134,24 @@ flowchart LR
  A --> D["Function fields"]
  A --> E["Immediate field (when present)"]
 ```
-```mermaid
-flowchart TB
- A["x0 / zero: constant 0"] --> B["x1 / ra: return address"] --> C["x2 / sp: stack pointer"] --> D["a0–a7: arguments / results"] --> E["s0–s11: callee-saved"] --> F["t0–t6: temporaries"]
-```
+The register names below are grouped by their ABI roles; the groups are not execution steps.
 
 ```mermaid
 flowchart TB
- Z["x0 / zero: constant zero"]
- R["x1 / ra: return address"]
- S["x2 / sp: stack pointer"]
- A["x10–x17 / a0–a7: arguments and return values"]
- T["x5–x7, x28–x31 / t0–t6: temporaries"]
- C["x8–x9, x18–x27 / s0–s11: callee-saved"]
+ subgraph Fixed["Fixed-purpose registers"]
+  Z["x0 / zero: constant zero"]
+  R["x1 / ra: return address"]
+  S["x2 / sp: stack pointer"]
+ end
+ subgraph Args["Arguments and results"]
+  A["x10–x17 / a0–a7"]
+ end
+ subgraph Saved["Callee-saved"]
+  C["x8–x9, x18–x27 / s0–s11"]
+ end
+ subgraph Temps["Caller-saved temporaries"]
+  T["x5–x7, x28–x31 / t0–t6"]
+ end
 ```
 
 | Format | Fields (from most-significant to least-significant) |
@@ -373,11 +367,6 @@ Common uses include:
 - Allocating and releasing stack space. For example, `addi sp, sp, -32` moves the stack pointer to reserve 32 bytes, and `addi sp, sp, 32` restores it when that space is no longer needed.
 
 The slide below illustrates stack-pointer-related instructions in the assembly code:
-
-```mermaid
-flowchart TB
- A["Higher memory addresses"] --> B["Saved registers / return address"] --> C["Local variables and spill slots"] --> D["sp (x2): current stack top"] --> E["Lower memory addresses"]
-```
 
 Spike's debug mode can be started with `spike -d`. While stepping through instructions, register values such as `sp` can be inspected to observe how the program changes them.
 
